@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manual Attendance Reporting</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Inter',sans-serif;
+}
+
+body{
+    background:#f1f5f9;
+    padding:30px;
+}
+
+.container{
+    max-width:1100px;
+    margin:auto;
+}
+
+.header{
+    background:#ffffff;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+    position:relative;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    margin-bottom:25px;
+    padding-left:120px;
+}
+
+.logo{
+    width:64px;
+    position:absolute;
+    left:25px;
+    top:50%;
+    transform:translateY(-50%);
+}
+
+.header h1{
+    color:#0f172a;
+    font-size:30px;
+    margin-bottom:5px;
+}
+
+.header p{
+    color:#64748b;
+}
+
+.card{
+    background:#fff;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+    gap:20px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+}
+
+label{
+    margin-bottom:8px;
+    font-weight:600;
+    color:#334155;
+}
+
+input,
+select,
+textarea{
+    padding:12px;
+    border:1px solid #cbd5e1;
+    border-radius:10px;
+    font-size:14px;
+    outline:none;
+}
+
+input:focus,
+select:focus,
+textarea:focus{
+    border-color:#2563eb;
+}
+
+textarea{
+    resize:vertical;
+}
+
+.full-width{
+    grid-column:1/-1;
+}
+
+.buttons{
+    margin-top:25px;
+    display:flex;
+    gap:15px;
+}
+
+.btn{
+    padding:12px 25px;
+    border:none;
+    border-radius:10px;
+    font-size:15px;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.btn-submit{
+    background:#2563eb;
+    color:white;
+}
+
+.btn-submit:hover{
+    background:#1d4ed8;
+}
+
+.btn-reset{
+    background:#e2e8f0;
+    color:#0f172a;
+}
+
+.btn-reset:hover{
+    background:#cbd5e1;
+}
+
+.table-card{
+    margin-top:25px;
+    background:#fff;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+}
+
+.table-card h2{
+    margin-bottom:15px;
+    color:#0f172a;
+}
+
+.table-responsive{
+    width:100%;
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+}
+
+th, td{
+    word-wrap:break-word;
+    hyphens:auto;
+}
+
+/* narrow, centered seq column */
+th:first-child, td:first-child{
+    width:48px;
+    text-align:center;
+    font-weight:600;
+}
+
+th{
+    background:#2563eb;
+    color:#fff;
+    padding:10px;
+    text-align:center;
+    vertical-align:middle;
+    font-size:13px;
+}
+
+td{
+    padding:8px;
+    border-bottom:1px solid #e2e8f0;
+    font-size:13px;
+}
+
+/* make inputs inside table compact and full-width */
+table input, table select, table textarea{
+    width:100%;
+    padding:8px;
+    font-size:13px;
+    border-radius:6px;
+    border:1px solid #e6eef8;
+    box-sizing:border-box;
+}
+
+/* column widths for better fit */
+th:nth-child(1), td:nth-child(1){ width:48px; }
+th:nth-child(2), td:nth-child(2){ width:220px; }
+th:nth-child(3), td:nth-child(3){ width:95px; }
+th:nth-child(4), td:nth-child(4){ width:120px; }
+th:nth-child(5), td:nth-child(5){ width:110px; }
+th:nth-child(6), td:nth-child(6){ width:110px; }
+th:nth-child(7), td:nth-child(7){ width:90px; }
+th:nth-child(8), td:nth-child(8){ width:110px; }
+
+/* shift label styles */
+.shift-label{
+    display:inline-block;
+    padding:6px 10px;
+    border-radius:12px;
+    font-weight:700;
+    font-size:12px;
+    text-align:center;
+}
+
+.shift-label.morning{ background:#16a34a; color:#ffffff; }
+.shift-label.evening{ background:#fef08a; color:#000000; }
+.shift-label.night{ background:#ef4444; color:#ffffff; }
+
+.status{
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+}
+
+.present{
+    background:#dcfce7;
+    color:#166534;
+}
+
+.late{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.absent{
+    background:#fee2e2;
+    color:#991b1b;
+}
+
+.shift{
+    background:#dbeafe;
+    color:#1e40af;
+    padding:5px 10px;
+    border-radius:20px;
+    font-size:12px;
+    font-weight:600;
+}
+
+@media(max-width:768px){
+
+    body{
+        padding:15px;
+    }
+
+    .buttons{
+        flex-direction:column;
+    }
+
+    .btn{
+        width:100%;
+    }
+
+    .header{
+        display:block;
+        padding-left:25px;
+        text-align:center;
+    }
+
+    .logo{
+        position:static;
+        transform:none;
+        margin:0 auto 10px;
+        display:block;
+        width:56px;
+    }
+
+    table{
+        display:block;
+        overflow-x:auto;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <img src="Logo.png" alt="Company Logo" class="logo">
+        <h1>Manual Attendance Reporting</h1>
+        <button id="headerCloseBtn" class="btn" type="button" style="position:absolute; right:20px; top:50%; transform:translateY(-50%); background:#e2e8f0; color:#0f172a; padding:8px 12px; border-radius:8px;">Close</button>
+    </div>
+
+    <!-- Form -->
+    <div class="card">
+
+        <form id="attForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="taskDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Client</label>
+                    <input type="text" id="client" placeholder="Client Name">
+                </div>
+
+                <div class="form-group">
+                    <label>Job Ref</label>
+                    <input type="text" id="jobRef" placeholder="Job Reference">
+                </div>
+
+                <div class="form-group">
+                    <label>Reported By</label>
+                    <input type="text" id="reportedBy" list="employeeList" placeholder="Reported By">
+                </div>
+
+                <div class="form-group">
+                    <label>No of Employees</label>
+                    <input type="number" id="no_emp" min="0" value="0" oninput="generateEmployeeRows()">
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Remarks</label>
+                    <textarea id="remarks" rows="3" placeholder="Enter Remarks"></textarea>
+                </div>
+
+            </div>
+
+        
+        </form>
+
+    </div>
+
+    <!-- Records Table -->
+    <div class="table-card">
+
+        <h2>Attendance Records</h2>
+
+        <div class="table-responsive">
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Seq</th>
+                    <th>Emp Name</th>
+                    <th>Emp Code</th>
+                    <th>Shift</th>
+                    <th>Time In</th>
+                    <th>Time Out</th>
+                    <th>Break Hrs</th>
+                    <th>Total W Hrs</th>
+                </tr>
+            </thead>
+
+            <tbody id="employeeTable">
+            </tbody>
+
+        </table>
+        </div>
+
+        <div class="table-footer" style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+            <div><strong>Total Manhours:</strong> <span id="totalHours">0.00</span></div>
+            <div><button type="submit" form="attForm" class="btn btn-submit">Submit Attendance</button></div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- Preview Modal -->
+<div id="previewModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1200; align-items:center; justify-content:center;">
+    <div style="background:#fff; width:760px; max-width:96%; margin:auto; border-radius:12px; padding:16px; box-shadow:0 10px 30px rgba(2,6,23,0.4);">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <strong>Preview Message</strong>
+            <button onclick="hidePreview()" style="background:none;border:none;font-size:20px;cursor:pointer;">✕</button>
+        </div>
+        <div style="max-height:420px; overflow:auto; background:#f8fafc; border-radius:8px; padding:12px; white-space:pre-wrap; font-family:monospace; font-size:14px;" id="previewContent"></div>
+        <div style="display:flex; gap:10px; justify-content:flex-end; margin-top:12px;">
+            <button class="btn" onclick="hidePreview()">Close</button>
+            <button class="btn" id="copyPreviewBtn" onclick="copyPreview()" style="background:#64748b;color:#fff;">Copy To Clipboard</button>
+            <button class="btn btn-submit" id="waPreviewBtn" onclick="sendWhatsAppPreview()">Send WhatsApp Message</button>
+            <button class="btn btn-submit" id="printPdfBtn" onclick="loginAndPrintPDF()">PRINT PDF</button>
+        </div>
+        <div id="copyStatus" style="margin-top:10px; font-size:13px; color:#0f172a; min-height:18px;"></div>
+    </div>
+</div>
+
+<script>
+
+function detectShift(){
+
+    let timeIn = document.getElementById("timeIn").value;
+    let shiftField = document.getElementById("shift");
+
+    if(timeIn === ""){
+        shiftField.value = "";
+        return;
+    }
+
+    let hour = parseInt(timeIn.split(":")[0]);
+
+    if(hour < 10){
+        shiftField.value = "Morning Shift";
+    }
+    else if(hour < 17){
+        shiftField.value = "Evening Shift";
+    }
+    else{
+        shiftField.value = "Night Shift";
+    }
+}
+
+// Generate employee rows based on No of Employees
+function generateEmployeeRows(){
+    const count = parseInt(document.getElementById('no_emp').value) || 0;
+    const tbody = document.getElementById('employeeTable');
+    tbody.innerHTML = '';
+    for(let i=1;i<=count;i++){
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td style="text-align:center;font-weight:600;">${i}</td>
+            <td><input type="text" class="empname" list="employeeList" placeholder="Employee Name" oninput="onEmployeeInput(this)"></td>
+            <td><input type="text" class="empcode" readonly></td>
+            <td><span class="shift-label">-</span></td>
+            <td><input type="time" class="time-in" onchange="calculateRowHours(this)"></td>
+            <td><input type="time" class="time-out" onchange="calculateRowHours(this)"></td>
+            <td><input type="number" step="0.25" class="break-hrs" value="0" onchange="calculateRowHours(this)"></td>
+            <td><input type="text" class="total-wh" readonly></td>
+        `;
+        tbody.appendChild(tr);
+    }
+    // reset totals
+    updateTotalHours();
+}
+
+function calculateRowHours(el){
+    const row = el.closest('tr');
+    const inTime = row.querySelector('.time-in').value;
+    const outTime = row.querySelector('.time-out').value;
+    const breakHrs = parseFloat(row.querySelector('.break-hrs').value)||0;
+    if(!inTime || !outTime){ row.querySelector('.total-wh').value = ''; updateTotalHours(); return; }
+    let start = new Date(`1970-01-01T${inTime}:00`);
+    let end = new Date(`1970-01-01T${outTime}:00`);
+    if(end < start) end = new Date(end.getTime() + 24*60*60*1000);
+    let hrs = (end - start)/36e5;
+    let total = hrs - breakHrs;
+    if(total < 0) total = 0;
+    row.querySelector('.total-wh').value = total.toFixed(2);
+    // update shift label based on Time In
+    updateShiftForRow(row, inTime);
+    updateTotalHours();
+}
+
+function updateShiftForRow(row, inTime){
+    const span = row.querySelector('.shift-label');
+    if(!inTime){ span.innerText = '-'; span.className = 'shift-label'; return; }
+    const hour = parseInt(inTime.split(':')[0]);
+    // Shift rules: before 10 -> Morning, before 15 -> Evening, otherwise Night
+    if(hour < 10){
+        span.innerText = 'Morning';
+        span.className = 'shift-label morning';
+    } else if(hour < 15){
+        span.innerText = 'Evening';
+        span.className = 'shift-label evening';
+    } else {
+        span.innerText = 'Night';
+        span.className = 'shift-label night';
+    }
+}
+
+function updateTotalHours(){
+    const rows = Array.from(document.querySelectorAll('#employeeTable .total-wh'));
+    let sum = 0;
+    rows.forEach(r => { sum += parseFloat(r.value || 0); });
+    const totalEl = document.getElementById('totalHours');
+    if(totalEl) totalEl.innerText = sum.toFixed(2);
+}
+
+// sample employee pool (replace or load from backend)
+const employeePool = [
+{name:'Sultan Salman Ghannam Al Marwani',code:'SA0100',position:'General Manager'},
+{name:'Karim Elsayed Mahmoud Yousef',code:'EG0103',position:'Executive Manager'},
+{name:'Shahnawaz Mohammed Ismail Shaikh',code:'IN0104',position:'Cost Financial Audit Manager'},
+{name:'Jayachandran Vadakara K. Thodi',code:'IN0121',position:'Sr. Fabricator'},
+{name:'Ehtesham Ahmad Khan',code:'IN0129',position:'Sr. Electrical Technician'},
+{name:'Muhammad Iqbal Hayat Ullah Khan',code:'PA0151',position:'Valve Technician'},
+{name:'Muhammad Asif Naveed Bashir Ahmed',code:'PA0155',position:'Instrument & Hydrotesting Leader'},
+{name:'Fatima Saeed Al Jehani',code:'SA0163',position:'Cost Accounts Manager'},
+{name:'Amal Saeed Al-Juhni',code:'SA0165',position:'Data Entry Cleark'},
+{name:'Muhammad Faisal Chaudhry Ashiq Hussain',code:'PA0201',position:'Rigger - ( Level II )'},
+{name:'Zafar Iqbal Muhammad Abdullah',code:'PA0204',position:'Sr. Valve technician'},
+{name:'Haitham Mohammed Ahmed Al Haj',code:'SU0206',position:'Purchaser'},
+{name:'Abdullatif Hulayyil Saeed Almarwani',code:'SA0207',position:'Public Relations Officer'},
+{name:'Liaqat Ali Abdul Sattar',code:'PA0208',position:'Valve Technician'},
+{name:'Muhammad Kaleem Purdil Khan',code:'PA0211',position:'Sr. Rigger & Sand Blaster'},
+{name:'Norah Hamed Saleh Al Marwani',code:'SA0212',position:'Data Entry Cleark'},
+{name:'Dawoodu Ismail',code:'IN0214',position:'Logistics Cordinator'},
+{name:'Pandian Selvam Selvam',code:'IN0219',position:'Driver'},
+{name:'Arun Kumar Singh',code:'IN0227',position:'Sr. Machinist'},
+{name:'Md Khairul Islam Abdus',code:'BL0228',position:'Electrical Technician'},
+{name:'Ali Wasel Marzouk Al Alwani',code:'SA0232',position:'Security Guard'},
+{name:'Mohd Asif Madar Bux',code:'IN0236',position:'Valve Technician'},
+{name:'Md Adil Md Tashlim',code:'IN0237',position:'Operations Manager'},
+{name:'Mohammad Irfan',code:'IN0240',position:'Sr. Motor Rewinder'},
+{name:'Baseer Mohamed Haniffa',code:'SL0241',position:'Driver'},
+{name:'Guman Pariyar',code:'NP0243',position:'Mechanical Helper'},
+{name:'Panchamani Budha Magar',code:'NP0244',position:'Driver'},
+{name:'Ram Bahadur Khatri ',code:'NP0247',position:'Mechanical Helper'},
+{name:'Ramu Godiya',code:'NP0250',position:'Mechanical Helper'},
+{name:'Arjun Godiya',code:'NP0251',position:'Mechanical Helper'},
+{name:'Muhannad Bin Salman Bin Ghanem Al Marwani',code:'SA0257',position:'Purchaser'},
+{name:'Ahamed Tammin Zain',code:'SL0265',position:'Sr. Cordinator'},
+{name:'Hamza Olyan Ali Al-Johni',code:'SA0266',position:'Security Guard'},
+{name:'Khuram Riaz Muhammad Riaz',code:'PA0268',position:'Valve Technician'},
+{name:'Muhammad Rashid Muhammad Jameel',code:'PA0270',position:'Instrumentation Supervisor'},
+{name:'Sultan Room -- Ghani',code:'PA0274',position:'Mechanical Helper'},
+{name:'Prem Khatri',code:'NP0282',position:'Mechanical Helper'},
+{name:'Jitesh Dhimal ',code:'NP0283',position:'Mechanical Helper'},
+{name:'Pravin Retnasamy Premalatha',code:'IN0288',position:'Electrical Engineer'},
+{name:'Man Bahadur Dhimal',code:'NP0291',position:'Mechanical Helper'},
+{name:'Bhim Bahadur Pariyar',code:'NP0293',position:'Mechanical Helper'},
+{name:'Abdul Rehman Nazir  Ahmad',code:'PA0295',position:'Multi Welder'},
+{name:'Muhammadh Afzal Hussain Mureed',code:'PA0297',position:'Instrmentation Supervisor'},
+{name:'Renjith Kumar Madathilayyathu Reghunathan',code:'IN0303',position:'Painter'},
+{name:'Kashif Ahmad Malik Altaf Ahmad',code:'PA0304',position:'Instrument Technician'},
+{name:'Khurram Raza Munir Hussain Shah',code:'PA0310',position:'Sr. Instrument Technician'},
+{name:'Raju Ahmed',code:'BL0311',position:'Motor Rewinder'},
+{name:'Sara Ayman Shaikh',code:'SA0321',position:'Senior Accountant'},
+{name:'Kamran Mustafa Momin',code:'IN0324',position:'QAQC Engineer'},
+{name:'Abdullah Bin Rashid Bin Shatyan Alsinani',code:'SA0325',position:'Security Guard'},
+{name:'Muhammad Afaq Shakeel Shakeel Ahmad',code:'PA0335',position:'Store Keeper'},
+{name:'Sarathlal Konnath',code:'IN0369',position:'Lead Planning Engineer'},
+{name:'Fayez Jamaan Alaouni Aljuhani',code:'SA0411',position:'Security Guard'},
+{name:'Reham Anwar Khairallah',code:'SA0421',position:'Executive Assistant'},
+{name:'Raghad Altayeb',code:'SA0424',position:'HR Specialist'},
+{name:'Shamim Uddin',code:'BL0425',position:'Office Boy'},
+{name:'Mohamed Simak M S Hameed',code:'SL0426',position:'Sr. Cordinator'},
+{name:'Amjad Ali Muhammad Rafique',code:'PA0429',position:'PWHT Technician'},
+{name:'Md Abu Hanifa Sagor',code:'BL0430',position:'Motor Rewinder'},
+{name:'Puthenpurayil Mohanan Manoj Kumar',code:'IN0431',position:'PWHT Technician'},
+{name:'Ajith Kumar Kandamkulam Vijayan',code:'IN0432',position:'PWHT Technician'},
+{name:'Mohammad Adeeb Mohammad Yadulla',code:'IN0433',position:'Senior Accountant'},
+{name:'Mohamed Nazar Mohamed Navaz',code:'SL0434',position:'Executive Assistant'},
+{name:'Abdul Ahad Khan',code:'IN0437',position:'Mechanical Technician'},
+{name:'Ijhar Ahmad',code:'IN0441',position:'Valve Technician'},
+{name:'Mohammad Rashid',code:'IN0442',position:'Valve Technician'},
+{name:'Mohammed Arif Sikander Shaikh',code:'IN0443',position:'Valve Technician'},
+{name:'Mohammad Khaliquzzaman',code:'IN0446',position:'Site Engineer'},
+{name:'Mohammad Azam Ansari',code:'IN0447',position:'Instrument Technician'},
+{name:'Mohammad -- Harish',code:'IN0453',position:'Valve Technician'},
+{name:'Mohammad -- Zahid',code:'IN0454',position:'Painter'},
+{name:'Md Yasin -- Md Kalim',code:'IN0455',position:'Mechanical Helper'},
+{name:'Jia Uddin',code:'IN0456',position:'Mechanical Helper'},
+{name:'Samsad -- Alam',code:'IN0457',position:'Valve Technician'},
+{name:'Mohammad -- Aslam',code:'IN0459',position:'Sand Blaster'},
+{name:'Mohammad Nadeem',code:'IN0460',position:'Machinist'},
+{name:'Heyson Kadeparambil John Harison',code:'IN0461',position:'Estimation Engineer'},
+{name:'Bharath Dhesingh',code:'IN0463',position:'Regional Manager'},
+{name:'Md Danish Nabi',code:'IN0464',position:'Estimation Engineer'},
+{name:'Mohammed Jamil Hussain',code:'BL0465',position:'Machinist'},
+{name:'Boopathy Balasubramanian',code:'IN0466',position:'QAQC Engineer'},
+{name:'Hafiz Ghulam Mujtaba Shah Muhammad',code:'PA0467',position:'Driver'},
+{name:'Shyam Sanjay Ramesh',code:'IN0468',position:'Jr. Mechanical Engineer'},
+{name:'Samin Ahmad Sheikh',code:'NP0472',position:'Mechanical Helper'},
+{name:'Mohammad Naushad Tashlim',code:'IN0473',position:'Instrumenet & Control Valve Technician'},
+{name:'Rania Marie Ahmed Karsou',code:'SA0474',position:'Senior Accountant'},
+{name:'Akhil Jagadeesh',code:'IN0475',position:'Instrumenet & Control Valve Technician'},
+{name:'Ram Gambheer',code:'IN0476',position:'Valve Technician'},
+{name:'Mian Mohammad Gawharul Haq Mian Hussain Shah',code:'PA0479',position:'HSE Officer'},
+{name:'Abeer Hasan H Tahlawi',code:'SA0480',position:'HR Specialist'},
+{name:'MD Arman MD Jamil',code:'IN0482',position:'Purchasing Engineer'},
+{name:'Abdul Basith Mohamed Imran',code:'SL0484',position:'Accountant & Document Controller'},
+{name:'Hamza Altaf Altaf Hussain',code:'PA0486',position:'Heavy Driver'},
+{name:'Ramim Hossain',code:'BL0488',position:'Mechanical Helper'},
+{name:'Jowel Miah',code:'BL0489',position:'Mechanical Helper'},
+{name:'Joyel Mia',code:'BL0490',position:'Mechanical Helper'},
+{name:'Biplob Ahalw Saqe',code:'BL0492',position:'Mechanical Helper'},
+{name:'MD Emon',code:'BL0493',position:'Mechanical Helper'},
+{name:'Yousub Miah',code:'BL0494',position:'Mechanical Helper'},
+{name:'Yazed Helal D Althobaiti',code:'SA0497',position:'Receptionist'},
+{name:'Mohammed Asif Fazal Hussain',code:'IN0498',position:'Heavy Driver'},
+{name:'MD Abdul Rehman.',code:'IN0499',position:'Jr.Estimation Engineer'},
+{name:'Azharuddin Khan.',code:'IN0500',position:'Administration Co-ordinator'},
+{name:'Shakir Taslim.',code:'IN0504',position:'QAQC Engineer'},
+{name:'Muhammad Inthiyaf Mullapalli',code:'IN0506',position:'Estimation & Planning Engineer'},
+{name:'Mohamed Manazir Hussain Mohamed Mulafir',code:'SL0507',position:'Store Keeper'},
+{name:'Mohamed Osam Maher Ahmed',code:'EG0511',position:'Accountant'},
+{name:'Ahmed Zeb Mumtaz',code:'PA0512',position:'Bus Driver'},
+{name:'Mohammed Dulal Abdur Rahman.',code:'BL0515',position:'Deputy Workshop Supervisor'},
+{name:'Anas Khalid Muslim Aljuhani',code:'SA0516',position:'Site Forman'},
+{name:'Faisal Jameel S Alghumuy',code:'SA0518',position:'Technician'},
+{name:'Wed Ahmed M Alhanafi',code:'SA0520',position:'Administrative Assistant'},
+{name:'Abdulrahman Khalil M Almistadi',code:'SA0521',position:'Marketing & Sales Specialist'},
+{name:'Deepak Gupta Sanjay Gupta',code:'IN020036',position:'Valve Technician'},
+{name:'Mohammad Iftakhar Alam ',code:'IN020059',position:'Valve Technician'},
+{name:'Muhammad Afzal',code:'IN020086',position:'Valve Technician'},
+{name:'Matiur Rahman',code:'IN020091',position:'Valve Technician'},
+{name:'Mohammad Faiyaz Alam',code:'IN020099',position:'Valve Technician'},
+{name:'Waseem Saleh',code:'PA020209',position:'Valve Technician'},
+{name:'Naushad Ahamad.',code:'IN020216',position:'QAQC Inspector'},
+];
+
+function createEmployeeDatalist(){
+    if(document.getElementById('employeeList')) return;
+    const dl = document.createElement('datalist');
+    dl.id = 'employeeList';
+    employeePool.forEach(e => {
+        const opt = document.createElement('option');
+        opt.value = e.name;
+        dl.appendChild(opt);
+    });
+    document.body.appendChild(dl);
+}
+
+function isDuplicateName(name, currentInput){
+    if(!name) return false;
+    const inputs = Array.from(document.querySelectorAll('#employeeTable .empname'));
+    let count = 0;
+    for(const inp of inputs){
+        if(inp === currentInput) continue;
+        if(inp.value && inp.value.trim().toLowerCase() === name.trim().toLowerCase()) count++;
+    }
+    return count > 0;
+}
+
+function onEmployeeInput(input){
+    createEmployeeDatalist();
+    const name = input.value;
+    if(isDuplicateName(name, input)){
+        alert('This employee is already added in the table.');
+        input.value = '';
+        const codeField = input.closest('tr').querySelector('.empcode');
+        if(codeField) codeField.value = '';
+        return;
+    }
+    const match = employeePool.find(e => e.name.toLowerCase() === name.trim().toLowerCase());
+    const codeField = input.closest('tr').querySelector('.empcode');
+    if(match){
+        if(codeField) codeField.value = match.code;
+    } else {
+        if(codeField) codeField.value = '';
+    }
+}
+
+function formatDateISOToDDMMM(dateISO){
+    if(!dateISO) return '';
+    const d = new Date(dateISO);
+    const day = String(d.getDate()).padStart(2,'0');
+    const month = d.toLocaleString('en-US',{month:'short'});
+    const year = d.getFullYear();
+    return `${day}-${month}-${year}`;
+}
+
+function buildPreviewMessage(){
+    const date = formatDateISOToDDMMM(document.getElementById('taskDate').value);
+    const client = document.getElementById('client').value || '[Client Name]';
+    const jobRef = document.getElementById('jobRef').value || '[Job Ref]';
+    const empQty = parseInt(document.getElementById('no_emp').value) || 0;
+    const totalHrs = document.getElementById('totalHours').innerText || '0.00';
+    const remarksValue = document.getElementById('remarks').value || '';
+    const remarks = remarksValue.trim() ? remarksValue : '*Not Specified*';
+    const reportedBy = document.getElementById('reportedBy').value || '';
+
+    let msg = '';
+    msg += '✦•·· *MANUAL ATTENDANCE* ··•✦\n';
+    msg += '═════════════════════════\n';
+    msg += `📅 *Date* : ${date}\n`;
+    msg += `🏢 *Client* : ${client}\n`;
+    msg += `📌 *Job Ref No* : ${jobRef}\n\n`;
+    msg += `👷 *Emp. Qty* : ${empQty}\n`;
+    msg += `⏱️ *Total Hrs* : ${totalHrs} Hrs\n`;
+    msg += '═════════════════════════\n';
+    msg += '📝 *Remarks*\n';
+    msg += `${remarks}\n`;
+    msg += '═════════════════════════\n';
+    msg += '👥 *EMPLOYEE DETAILS*\n';
+    msg += '─────────────────────\n';
+
+    const rows = Array.from(document.querySelectorAll('#employeeTable tr'));
+    rows.forEach((r, idx) => {
+        const seq = idx+1;
+        const code = r.querySelector('.empcode') ? r.querySelector('.empcode').value || '' : '';
+        const shift = r.querySelector('.shift-label') ? r.querySelector('.shift-label').innerText || '' : '';
+        const name = r.querySelector('.empname') ? r.querySelector('.empname').value || '' : '';
+        const tin = r.querySelector('.time-in') ? r.querySelector('.time-in').value || '' : '';
+        const tout = r.querySelector('.time-out') ? r.querySelector('.time-out').value || '' : '';
+        const wh = r.querySelector('.total-wh') ? r.querySelector('.total-wh').value || '' : '';
+        const shiftEmoji = (shift.toLowerCase().includes('morning')) ? '🌅' : (shift.toLowerCase().includes('night') ? '🌙' : '🌇');
+
+        msg += `${seq}️⃣ ${code} - ${shiftEmoji} Shift : ${shift}\n`;
+        msg += `${name}\n\n`;
+        msg += `🕒 Timing : ${tin} - ${tout}\n`;
+        msg += `⏱️ Work Hrs : ${parseFloat(wh||0).toFixed(2)} Hrs\n`;
+        msg += '─────────────────────\n';
+    });
+
+    msg += `✅ *Reported By* : ${reportedBy}\n`;
+    msg += '═════════════════════════';
+    return msg;
+}
+
+function validateForm(){
+    const date = document.getElementById('taskDate').value.trim();
+    const client = document.getElementById('client').value.trim();
+    const jobRef = document.getElementById('jobRef').value.trim();
+    const reportedBy = document.getElementById('reportedBy').value.trim();
+    const empQty = parseInt(document.getElementById('no_emp').value) || 0;
+
+    if(!date){ return 'Please select a date.'; }
+    if(!client){ return 'Please enter Client name.'; }
+    if(!jobRef){ return 'Please enter Job Ref.'; }
+    if(!reportedBy){ return 'Please select Reported By.'; }
+    if(empQty <= 0){ return 'Please enter number of employees.'; }
+
+    const rows = Array.from(document.querySelectorAll('#employeeTable tr'));
+    if(rows.length !== empQty){ return 'Employee rows count must match number of employees.'; }
+
+    for(const [idx, row] of rows.entries()){
+        const name = row.querySelector('.empname')?.value.trim();
+        const code = row.querySelector('.empcode')?.value.trim();
+        const tin = row.querySelector('.time-in')?.value.trim();
+        const tout = row.querySelector('.time-out')?.value.trim();
+        const shift = row.querySelector('.shift-label')?.innerText.trim();
+        const wh = row.querySelector('.total-wh')?.value.trim();
+
+        if(!name){ return `Please enter employee name for row ${idx+1}.`; }
+        if(!code){ return `Please select a valid employee from the pool for row ${idx+1}.`; }
+        if(!tin){ return `Please enter Time In for row ${idx+1}.`; }
+        if(!tout){ return `Please enter Time Out for row ${idx+1}.`; }
+        if(!shift || shift === '-' ){ return `Please select a valid Time In to determine shift for row ${idx+1}.`; }
+        if(!wh || parseFloat(wh) <= 0){ return `Please enter valid Work Hours for row ${idx+1}.`; }
+    }
+
+    return '';
+}
+
+function showPreview(){
+    const validationError = validateForm();
+    if(validationError){
+        alert(validationError);
+        return;
+    }
+    const msg = buildPreviewMessage();
+    document.getElementById('previewContent').innerText = msg;
+    document.getElementById('previewModal').style.display = 'flex';
+}
+
+function hidePreview(){
+    document.getElementById('previewModal').style.display = 'none';
+    // prepare page for new entry
+    const form = document.getElementById('attForm');
+    if(form) form.reset();
+    const tbody = document.getElementById('employeeTable');
+    if(tbody) tbody.innerHTML = '';
+    const dateEl = document.getElementById('taskDate');
+    if(dateEl){
+        const t = new Date();
+        const yyyy = t.getFullYear();
+        const mm = String(t.getMonth()+1).padStart(2,'0');
+        const dd = String(t.getDate()).padStart(2,'0');
+        dateEl.value = `${yyyy}-${mm}-${dd}`;
+    }
+    const totalEl = document.getElementById('totalHours');
+    if(totalEl) totalEl.innerText = '0.00';
+    const status = document.getElementById('copyStatus');
+    if(status) status.innerText = '';
+}
+
+function sendWhatsAppPreview(){
+    const msg = buildPreviewMessage();
+    const url = 'https://wa.me/?text=' + encodeURIComponent(msg);
+    window.open(url, '_blank');
+}
+
+function copyPreview(){
+    const msg = buildPreviewMessage();
+    const status = document.getElementById('copyStatus');
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(msg).then(()=>{
+            if(status) status.innerText = 'Copied to clipboard';
+        }).catch(()=>{ if(status) status.innerText = 'Copy failed'; });
+    } else {
+        // fallback
+        const ta = document.createElement('textarea');
+        ta.value = msg; document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); if(status) status.innerText = 'Copied to clipboard'; }catch(e){ if(status) status.innerText = 'Copy failed'; }
+        ta.remove();
+    }
+}
+
+// intercept form submit to show preview instead of actual submit
+document.addEventListener('DOMContentLoaded', function(){
+    createEmployeeDatalist();
+    const form = document.getElementById('attForm');
+    // auto-fill date with today if empty (but keep it editable)
+    const dateEl = document.getElementById('taskDate');
+    if(dateEl && !dateEl.value){
+        const t = new Date();
+        const yyyy = t.getFullYear();
+        const mm = String(t.getMonth()+1).padStart(2,'0');
+        const dd = String(t.getDate()).padStart(2,'0');
+        dateEl.value = `${yyyy}-${mm}-${dd}`;
+    }
+    if(form){
+        form.addEventListener('submit', function(e){
+            e.preventDefault();
+            showPreview();
+        });
+    }
+
+    const headerCloseBtn = document.getElementById('headerCloseBtn');
+    if(headerCloseBtn){
+        headerCloseBtn.addEventListener('click', () => {
+            window.location.href = 'basepage.html';
+        });
+    }
+});
+
+// ensure datalist exists when page loads for top-level pickers
+document.addEventListener('DOMContentLoaded', function(){
+    createEmployeeDatalist();
+});
+
+// Function to save attendance data to localStorage
+function saveAttendanceData(){
+    const date = document.getElementById('taskDate').value;
+    const client = document.getElementById('client').value;
+    const jobRef = document.getElementById('jobRef').value;
+    const remarks = document.getElementById('remarks').value;
+    const reportedBy = document.getElementById('reportedBy').value;
+    
+    // Collect employee records
+    const employees = [];
+    const rows = Array.from(document.querySelectorAll('#employeeTable tr'));
+    rows.forEach((row, idx) => {
+        const name = row.querySelector('.empname')?.value || '';
+        const code = row.querySelector('.empcode')?.value || '';
+        const shift = row.querySelector('.shift-label')?.innerText || '';
+        const timeIn = row.querySelector('.time-in')?.value || '';
+        const timeOut = row.querySelector('.time-out')?.value || '';
+        const breakHrs = row.querySelector('.break-hrs')?.value || '0';
+        const totalWh = row.querySelector('.total-wh')?.value || '0';
+        
+        employees.push({
+            name: name,
+            code: code,
+            shift: shift,
+            timeIn: timeIn,
+            timeOut: timeOut,
+            breakHrs: breakHrs,
+            totalWh: totalWh
+        });
+    });
+    
+    // Save to localStorage
+    const attendanceData = {
+        date: date,
+        client: client,
+        jobRef: jobRef,
+        remarks: remarks,
+        reportedBy: reportedBy,
+        totalHours: document.getElementById('totalHours').innerText,
+        employees: employees
+    };
+    
+    localStorage.setItem('attendanceData', JSON.stringify(attendanceData));
+}
+
+// Login and Print PDF function
+function loginAndPrintPDF(){
+    // Save current attendance data
+    saveAttendanceData();
+    
+    // Check if user is already logged in
+    const isLoggedIn = localStorage.getItem('auth') === 'yes';
+    
+    if(isLoggedIn){
+        // User is logged in, navigate to Rpt.attn.html
+        window.location.href = 'Rpt.attn.html';
+    } else {
+        // User is not logged in, redirect to login page
+        window.location.href = 'Rpt.attn.html';
+    }
+}
+
+</script>
+
+</body>
+</html>
